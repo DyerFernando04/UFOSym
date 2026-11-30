@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 
+from ._errors import format_import_error
 from .particles import Particle
 from .vertices import Vertex
 
@@ -38,7 +39,7 @@ def load_ufo(path: str | Path, *, trusted: bool = False) -> UFOModel:
                 cwd=tmp, capture_output=True, text=True, timeout=60,
             )
             if result.returncode != 0:
-                raise UFOError(f"UFO import failed:\n{result.stderr.strip()}")
+                raise UFOError(format_import_error(result.stderr, path))
             data = json.loads(output.read_text(encoding="utf-8"))
         except subprocess.TimeoutExpired as exc:
             raise UFOError("UFO import timed out.") from exc

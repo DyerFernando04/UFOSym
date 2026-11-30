@@ -1,9 +1,11 @@
+
 # UFOSym
 
 [![CI](https://github.com/DyerFernando04/UFOSym/actions/workflows/ci.yml/badge.svg)](https://github.com/DyerFernando04/UFOSym/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/ufosym)](https://pypi.org/project/ufosym/)
 [![Python](https://img.shields.io/pypi/pyversions/ufosym)](https://pypi.org/project/ufosym/)
 [![License](https://img.shields.io/github/license/DyerFernando04/UFOSym)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24699999.svg)](https://doi.org/10.5281/zenodo.24699999)
 
 UFOSym is a Python package for the automatic reconstruction of Abelian rephasing symmetries in particle physics models represented in the Universal FeynRules Output (UFO) format.
 
@@ -140,9 +142,33 @@ The mathematical formulation of Abelian symmetry reconstruction using the Smith 
 
 Dyer F. Cardenas
 
+
 ## Citation
 
-If you use UFOSym in your research, please cite the software using the information provided in [CITATION.cff](CITATION.cff).
+If you use UFOSym in your research, please cite the specific version of the software used in your work.
+
+UFOSym releases are archived on Zenodo, where each version is assigned a unique DOI.
+
+The DOI representing all versions of UFOSym is:
+
+https://doi.org/10.5281/zenodo.24699999
+
+### Version 0.1.0
+
+```bibtex
+@software{Cardenas_UFOSym_2026,
+    author    = {Cardenas, Dyer F.},
+    title     = {{UFOSym}},
+    version   = {v0.1.0},
+    year      = {2026},
+    publisher = {Zenodo},
+    doi       = {10.5281/zenodo.24700000},
+    url       = {https://doi.org/10.5281/zenodo.24700000}
+}
+```
+
+Additional citation information is available in [CITATION.cff](CITATION.cff).
+
 
 ## License
 

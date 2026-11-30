@@ -13,6 +13,15 @@ type: software
 
 version: "0.1.0"
 
+date-released: 2026-12-01
+
+doi: "10.5281/zenodo.24700000"
+
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24699999"
+    description: "Concept DOI representing all versions of UFOSym."
+
 abstract: >
   UFOSym is a Python package for the automatic reconstruction
   of Abelian rephasing symmetries in particle physics models

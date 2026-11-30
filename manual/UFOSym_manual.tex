@@ -1,0 +1,1572 @@
+\documentclass[12pt,a4paper]{article}
+
+% ============================================================
+% PACKAGES
+% ============================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+
+\usepackage[
+    a4paper,
+    left=2.54cm,
+    right=2.54cm,
+    top=3cm,
+    bottom=3cm,
+    footskip=1.1cm
+]{geometry}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{bm}
+
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{booktabs}
+
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{cite}
+\usepackage{hyperref}
+
+% ============================================================
+% HYPERLINKS
+% ============================================================
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=red,
+    citecolor=green,
+    urlcolor=blue,
+    pdftitle={The UFOSym user's manual, version 0.1.0},
+    pdfauthor={Dyer F. Cardenas}
+}
+
+% ============================================================
+% DOCUMENT CONFIGURATION
+% ============================================================
+
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{0pt}
+
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{2}
+
+\pagestyle{plain}
+
+% ============================================================
+% SOFTWARE INFORMATION
+% ============================================================
+
+\newcommand{\ufosym}{\texttt{UFOSym}}
+\newcommand{\version}{0.1.0}
+\newcommand{\manualdate}{November 30, 2026}
+
+% ============================================================
+% MATHEMATICAL NOTATION
+% ============================================================
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+
+\newcommand{\Zn}[1]{\mathbb{Z}_{#1}}
+\newcommand{\Un}{\mathrm{U}(1)}
+
+\newcommand{\SNF}{\operatorname{SNF}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\diag}{\operatorname{diag}}
+
+\newcommand{\SM}{\mathrm{SM}}
+\newcommand{\BSM}{\mathrm{BSM}}
+
+% ============================================================
+% SOURCE CODE CONFIGURATION
+% ============================================================
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{black},
+    commentstyle=\color{black},
+    stringstyle=\color{black},
+    numbers=none,
+    frame=none,
+    breaklines=true,
+    showstringspaces=false,
+    keepspaces=true,
+    columns=fullflexible,
+    tabsize=4,
+    xleftmargin=2em,
+    aboveskip=8pt,
+    belowskip=8pt
+}
+
+\graphicspath{{figures/}}
+
+% ============================================================
+% DOCUMENT
+% ============================================================
+
+\begin{document}
+
+% ============================================================
+% TITLE
+% ============================================================
+
+\vspace*{-1.2cm}
+
+\begin{flushright}
+Date: \manualdate
+\end{flushright}
+
+\vspace{0.5cm}
+
+\begin{center}
+
+{\Large\bfseries The UFOSym user's manual, version \version}
+
+\vspace{0.6cm}
+
+{\large Dyer F. Cardenas}
+
+\vspace{0.4cm}
+
+{\itshape
+Lima, Peru
+}
+
+\end{center}
+
+\vspace{0.3cm}
+
+% ============================================================
+% ABSTRACT
+% ============================================================
+
+\begin{abstract}
+
+We describe the structure and usage of \ufosym{}, a Python package for the automatic reconstruction of Abelian rephasing symmetries in particle physics models represented in the Universal FeynRules Output (UFO) format. The method is based on the construction of integer constraint matrices from the interaction vertices of a model and their subsequent decomposition into Smith normal form. The package identifies discrete and continuous Abelian symmetry factors and reconstructs the corresponding charges of the particle fields. This manual presents the theoretical framework, the available commands and routines, and examples illustrating the application of the method to different particle physics models.
+
+\end{abstract}
+
+% ============================================================
+% TABLE OF CONTENTS
+% ============================================================
+
+\tableofcontents
+
+% ============================================================
+% 1. INTRODUCTION
+% ============================================================
+
+\section{Introduction}
+\label{sec:introduction}
+
+Symmetries play a fundamental role in particle physics, determining the structure of interactions, the existence of conserved quantum numbers and the selection rules governing physical processes. In extensions of the Standard Model (SM), additional discrete or continuous symmetries are frequently introduced to restrict the allowed interactions or to ensure the stability of new particles.
+
+An important application arises in dark matter (DM) models, where the stability of a particle can be a consequence of an unbroken symmetry. In the simplest scenario, the model possesses a $\Zn{2}$ symmetry under which the Standard Model particles transform trivially, whereas a subset of the new particles transforms with a negative sign. The lightest particle carrying a nontrivial $\Zn{2}$ charge cannot decay into a final state composed exclusively of symmetry-neutral particles.
+
+In more general models, the symmetry group may contain several independent discrete factors, continuous Abelian factors, or a combination of both. The identification of the corresponding particle charges can therefore become increasingly complicated as the number of particles and interactions increases.
+
+Computational tools for particle physics generally require the model symmetries or the associated particle charges to be specified during the implementation of the model. An alternative approach consists in reconstructing the symmetry group directly from the interaction structure.
+
+The reconstruction of Abelian rephasing symmetries through integer matrices and the Smith normal form (SNF) has been discussed in Refs.~\cite{Ivanov2012,IvanovNishi2013}. This formulation provides a systematic method for determining the Abelian symmetry group associated with a given set of interaction terms.
+
+\ufosym{} implements this method for particle physics models provided in the Universal FeynRules Output (UFO) format \cite{Degrande2012,Darme2023}. The reconstruction is performed directly from the particle content and interaction vertices of the model, without requiring the user to specify the symmetry group or the corresponding particle charges.
+
+The current version of \ufosym{} provides routines for the inspection of UFO models, the construction of integer constraint matrices, the calculation of their Smith normal form, and the reconstruction and verification of the associated Abelian symmetry generators.
+
+The package is written in Python and uses the SymPy library for exact integer matrix operations. No external matrix-element generator is required for the symmetry reconstruction.
+
+The reconstructed symmetries are restricted to diagonal rephasing transformations of the fields included in the analysis. Throughout this manual, the term symmetry group refers to the group associated with these transformations unless otherwise specified.
+
+% ============================================================
+% 2. INSTALLATION AND USAGE
+% ============================================================
+
+\section{Installation and usage}
+\label{sec:installation}
+
+\ufosym{} requires Python 3.10 or later. The UFO model supplied by the user must also be compatible with Python 3.
+
+The source code is available at
+
+\begin{lstlisting}
+https://github.com/DyerFernando04/UFOSym
+\end{lstlisting}
+
+The package can be downloaded and installed using
+
+\begin{lstlisting}[language=bash]
+git clone https://github.com/DyerFernando04/UFOSym.git
+cd UFOSym
+python3 -m pip install .
+\end{lstlisting}
+
+It is recommended to install the package within an independent Python virtual environment. This can be created using
+
+\begin{lstlisting}[language=bash]
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install .
+\end{lstlisting}
+
+For development purposes, the package can be installed in editable mode together with the testing dependencies using
+
+\begin{lstlisting}[language=bash]
+python -m pip install -e ".[dev]"
+\end{lstlisting}
+
+The installed version and the available commands can be obtained with
+
+\begin{lstlisting}[language=bash]
+ufosym --version
+ufosym --help
+\end{lstlisting}
+
+Alternatively, the program can be executed as a Python module:
+
+\begin{lstlisting}[language=bash]
+python -m ufosym --help
+\end{lstlisting}
+
+\subsection{File structure of UFOSym}
+
+The principal directories and files distributed with the package are listed below.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{lX}
+\texttt{src/ufosym/} & Source code of the package.\\
+\texttt{ufo/} & Loading and interpretation of UFO models.\\
+\texttt{symmetry/} & Integer constraints and symmetry reconstruction.\\
+\texttt{physics/} & Reserved for additional physical analysis routines.\\
+\texttt{tests/} & Unit and integration tests.\\
+\texttt{tests/fixtures/} & Minimal models used for automated testing.\\
+\texttt{examples/} & Examples of package usage.\\
+\texttt{benchmarks/} & Validation and performance studies.\\
+\texttt{manual/} & User manual and its LaTeX source.\\
+\texttt{pyproject.toml} & Package configuration and dependencies.\\
+\texttt{README.md} & General description of the package.\\
+\texttt{CHANGELOG.md} & Description of changes between versions.\\
+\end{tabularx}
+\end{center}
+
+External UFO models used during local development can be stored in a separate directory named \texttt{local\_models/}. This directory is not distributed as part of the package.
+
+\subsection{Command-line interface}
+\label{subsec:cli}
+
+The command-line interface provides four principal commands. In the following examples, \texttt{MODEL} denotes the path to the directory containing the UFO model.
+
+The UFO files contain executable Python code. Consequently, the user must explicitly authorize their execution using the option \texttt{--trust-ufo}. Only models obtained from trusted sources should be loaded.
+
+\medskip
+
+\noindent
+$\bullet$ \texttt{ufosym inspect MODEL --trust-ufo}
+
+Displays a summary of the UFO model, including the total number of particle entries and interaction vertices.
+
+The additional options
+
+\begin{lstlisting}
+--particles
+--vertices
+\end{lstlisting}
+
+display the particle content and the interaction vertices, respectively. Both options can be specified simultaneously.
+
+For example,
+
+\begin{lstlisting}[language=bash]
+ufosym inspect MODEL --trust-ufo --particles --vertices
+\end{lstlisting}
+
+displays the particles, their quantum numbers, conjugate partners, mass and width identifiers, together with the interaction vertices and their associated coupling identifiers.
+
+The mass and width identifiers correspond to the parameters defined in the UFO. Their numerical values are not evaluated in the current version.
+
+\medskip
+
+\noindent
+$\bullet$ \texttt{ufosym constraints MODEL --trust-ufo}
+
+Constructs the integer constraint matrix associated with the retained particle fields and interaction vertices.
+
+The command displays the number of independent fields, fixed particle entries, excluded particle entries, omitted auxiliary vertices and the dimensions of the constraint matrix.
+
+The option
+
+\begin{lstlisting}
+--matrix
+\end{lstlisting}
+
+displays the complete integer constraint matrix, whereas
+
+\begin{lstlisting}
+--sources
+\end{lstlisting}
+
+displays the origin of each constraint.
+
+For example,
+
+\begin{lstlisting}[language=bash]
+ufosym constraints MODEL --trust-ufo --matrix --sources
+\end{lstlisting}
+
+allows the user to inspect the correspondence between the interaction vertices and the rows of the constraint matrix.
+
+\medskip
+
+\noindent
+$\bullet$ \texttt{ufosym symmetry MODEL --trust-ufo}
+
+Reconstructs the Abelian rephasing symmetry group of the model under the assumptions described in Section~\ref{sec:theory}.
+
+The command returns the symmetry group, the rank of the constraint matrix, the diagonal entries of the Smith normal form and the list of nontrivial symmetry generators.
+
+The option
+
+\begin{lstlisting}
+--matrices
+\end{lstlisting}
+
+displays the four matrices entering the Smith decomposition,
+
+\[
+SAT=D.
+\]
+
+\medskip
+
+\noindent
+$\bullet$ \texttt{ufosym charges MODEL --trust-ufo}
+
+Reconstructs the symmetry group and displays the charges of the retained particles and their corresponding antiparticles under each symmetry generator.
+
+The command also identifies the independent fields carrying a nontrivial charge under at least one reconstructed symmetry factor.
+
+These fields are referred to as symmetry-charged fields. Their identification does not imply that every such particle is stable.
+
+\subsection{Python interface}
+\label{subsec:python}
+
+The routines implemented in \ufosym{} can also be called directly from Python programs.
+
+The following example loads a UFO model and reconstructs its symmetry group:
+
+\begin{lstlisting}[language=Python]
+from ufosym.ufo import load_ufo
+
+from ufosym.symmetry import (
+    build_constraints,
+    reconstruct_symmetry,
+    charge_table
+)
+
+model = load_ufo("MODEL", trusted=True)
+
+system = build_constraints(model)
+
+result = reconstruct_symmetry(system.matrix)
+
+print(result.group)
+
+for particle in charge_table(system, result):
+    print(particle.name, particle.charges)
+\end{lstlisting}
+
+The principal routines are described below.
+
+\medskip
+
+\noindent
+$\bullet$ \texttt{load\_ufo(path, trusted=False)}
+
+Loads a UFO model and returns its normalized particle and vertex records.
+
+The returned object contains the attributes
+
+\begin{lstlisting}
+path
+particles
+vertices
+\end{lstlisting}
+
+where \texttt{particles} and \texttt{vertices} contain the particle and interaction records, respectively.
+
+\medskip
+
+\noindent
+$\bullet$ \texttt{build\_constraints(model)}
+
+Constructs the integer constraint system from the particle and vertex records.
+
+The returned object contains
+
+\begin{lstlisting}
+fields
+matrix
+sources
+fixed_particles
+excluded_particles
+skipped_vertices
+trivial_vertices
+\end{lstlisting}
+
+The matrix is stored using exact integer entries. Information concerning the origin of the individual constraints is retained in the \texttt{sources} attribute.
+
+The optional argument \texttt{fixed\_pdgs} allows the user to modify the set of absolute PDG codes whose corresponding phases are fixed to zero.
+
+\medskip
+
+\noindent
+$\bullet$ \texttt{decompose(A)}
+
+Calculates the Smith normal form decomposition of an integer matrix $A$.
+
+The returned object contains
+
+\begin{lstlisting}
+S
+D
+T
+rank
+diagonal
+\end{lstlisting}
+
+The matrices satisfy $SAT=D$, where $S$ and $T$ are unimodular matrices.
+
+\medskip
+
+\noindent
+$\bullet$ \texttt{reconstruct\_symmetry(A)}
+
+Reconstructs the Abelian symmetry factors associated with the integer matrix $A$.
+
+The returned object contains the Smith decomposition and the corresponding symmetry generators, accessible through
+
+\begin{lstlisting}
+smith
+group
+generators
+\end{lstlisting}
+
+For each generator, the attributes
+
+\begin{lstlisting}
+column
+order
+charges
+label
+\end{lstlisting}
+
+specify the corresponding column of $T$, the order of the discrete symmetry, the reconstructed charges and the symmetry label.
+
+The value \texttt{None} for \texttt{order} denotes a continuous $\Un$ factor. The column index follows the Python convention, starting from zero.
+
+\medskip
+
+\noindent
+$\bullet$ \texttt{charge\_table(system, result)}
+
+Returns the charges of the retained particles and their antiparticles under the reconstructed symmetry generators.
+
+The Standard Model particles whose phases have been fixed to zero and the excluded auxiliary particles are not included in this table.
+
+% ============================================================
+% 3. THEORETICAL FRAMEWORK
+% ============================================================
+
+\section{Theoretical framework}
+\label{sec:theory}
+
+The method implemented in \ufosym{} is based on the reconstruction of Abelian rephasing symmetries from an integer representation of the interaction structure of a particle physics model. The mathematical formulation follows the Smith normal form approach described in Refs.~\cite{Ivanov2012,IvanovNishi2013}.
+
+\subsection{Abelian rephasing symmetries}
+\label{subsec:rephasing}
+
+Consider a particle physics model containing $n$ independent fields,
+
+\[
+\phi_1,\phi_2,\ldots,\phi_n.
+\]
+
+We consider transformations of the form
+
+\begin{equation}
+\phi_j\longrightarrow e^{2\pi i\alpha_j}\phi_j,
+\qquad
+\alpha_j\in\R/\Z.
+\label{eq:rephasing}
+\end{equation}
+
+The parameters $\alpha_j$ are dimensionless phase coordinates.
+
+Since
+
+\[
+e^{2\pi i(\alpha_j+k)}
+=
+e^{2\pi i\alpha_j},
+\qquad k\in\Z,
+\]
+
+two phase coordinates differing by an integer describe the same transformation. Consequently,
+
+\begin{equation}
+\alpha_j\equiv\alpha_j+k\pmod{1}.
+\label{eq:phase-equivalence}
+\end{equation}
+
+Before imposing any interaction constraints, the space of independent rephasing transformations is therefore
+
+\begin{equation}
+(\R/\Z)^n\simeq\Un^n.
+\label{eq:phase-torus}
+\end{equation}
+
+For a complex field, the conjugate field transforms according to
+
+\begin{equation}
+\phi_j^\dagger\longrightarrow e^{-2\pi i\alpha_j}\phi_j^\dagger.
+\label{eq:conjugate}
+\end{equation}
+
+Thus, a particle and its antiparticle do not introduce independent phase coordinates. Instead, their phases satisfy
+
+\begin{equation}
+\alpha_{\bar{\phi}_j}
+=
+-\alpha_{\phi_j}\pmod{1}.
+\label{eq:antiparticle-phase}
+\end{equation}
+
+For self-conjugate fields, the transformation must preserve the self-conjugacy condition. Therefore,
+
+\[
+\alpha_j=-\alpha_j\pmod{1},
+\]
+
+which implies
+
+\begin{equation}
+2\alpha_j=0\pmod{1}.
+\label{eq:self-conjugate}
+\end{equation}
+
+The corresponding solutions are
+
+\[
+\alpha_j=0,\frac{1}{2},
+\]
+
+representing multiplication by $+1$ and $-1$, respectively.
+
+The presence of a self-conjugate field does not necessarily imply that the complete model possesses a $\Zn{2}$ symmetry. The remaining interaction constraints may eliminate the nontrivial transformation.
+
+By default, \ufosym{} restricts the analysis to rephasing transformations that act trivially on the Standard Model particles,
+
+\begin{equation}
+\alpha_{\SM}=0.
+\label{eq:sm-trivial}
+\end{equation}
+
+This restriction is particularly useful in the identification of additional symmetries associated with new particle sectors. It is an assumption of the default analysis rather than a mathematical requirement of the reconstruction method.
+
+\subsection{Construction of the constraint matrix}
+\label{subsec:constraints}
+
+Consider an interaction term of the form
+
+\begin{equation}
+\mathcal{L}_v
+=
+g_v
+\prod_{j=1}^{n}
+\phi_j^{a_{vj}}
+(\phi_j^\dagger)^{b_{vj}},
+\label{eq:interaction}
+\end{equation}
+
+where $g_v$ is the coupling associated with the interaction, and $a_{vj}$ and $b_{vj}$ denote the multiplicities of the field and its conjugate, respectively. Lorentz and gauge contractions are suppressed in Eq.~(\ref{eq:interaction}), since they do not modify the overall rephasing factor.
+
+Under the transformation in Eq.~(\ref{eq:rephasing}), the interaction transforms as
+
+\begin{equation}
+\mathcal{L}_v
+\longrightarrow
+\exp\left[
+2\pi i
+\sum_{j=1}^{n}
+(a_{vj}-b_{vj})\alpha_j
+\right]
+\mathcal{L}_v.
+\label{eq:interaction-transformation}
+\end{equation}
+
+Assuming that the coupling is fixed and nonvanishing, the interaction is invariant if
+
+\begin{equation}
+\sum_{j=1}^{n}
+(a_{vj}-b_{vj})\alpha_j
+=
+0\pmod{1}.
+\label{eq:vertex-invariance}
+\end{equation}
+
+We define the integer coefficients
+
+\begin{equation}
+A_{vj}=a_{vj}-b_{vj}.
+\label{eq:matrix-elements}
+\end{equation}
+
+Each interaction therefore generates a row of an integer matrix, whereas each independent field corresponds to a column.
+
+Collecting all nontrivial constraints gives
+
+\begin{equation}
+A\bm{\alpha}=0\pmod{1},
+\qquad
+A\in\Z^{m\times n},
+\label{eq:constraint-system}
+\end{equation}
+
+where
+
+\[
+\bm{\alpha}
+=
+\begin{pmatrix}
+\alpha_1\\
+\alpha_2\\
+\vdots\\
+\alpha_n
+\end{pmatrix}.
+\]
+
+Equivalently,
+
+\begin{equation}
+A\bm{\alpha}\in\Z^m.
+\label{eq:integer-system}
+\end{equation}
+
+The additional constraints associated with self-conjugate fields, given by Eq.~(\ref{eq:self-conjugate}), are incorporated into $A$ as rows of the form
+
+\begin{equation}
+2\bm{e}_j^{\mathrm T},
+\label{eq:self-conjugate-row}
+\end{equation}
+
+where $\bm{e}_j$ denotes the $j$th coordinate vector.
+
+For instance, consider three fields $X$, $Y$ and $Z$, interacting through a vertex containing two copies of $X$, one conjugate field $Y^\dagger$, and one copy of $Z$. The corresponding interaction constraint is
+
+\[
+2\alpha_X-\alpha_Y+\alpha_Z=0\pmod{1},
+\]
+
+and its associated row is
+
+\[
+\begin{pmatrix}
+2 & -1 & 1
+\end{pmatrix}.
+\]
+
+Rows containing only zero entries do not impose additional restrictions and can be omitted. Similarly, identical rows and rows differing only by an overall sign represent equivalent constraints.
+
+However, integer rows must not be divided by their greatest common divisor. For example, the equations
+
+\[
+2\alpha=0\pmod{1}
+\]
+
+and
+
+\[
+\alpha=0\pmod{1}
+\]
+
+are not equivalent. The former admits two distinct phase classes, whereas the latter admits only the trivial phase. Dividing integer rows by a common factor could therefore eliminate genuine discrete symmetry factors.
+
+\subsection{Smith normal form}
+\label{subsec:smith}
+
+The Smith normal form provides a canonical representation of an integer matrix under unimodular transformations.
+
+For an integer matrix $A\in\Z^{m\times n}$, there exist unimodular matrices
+
+\[
+S\in\mathrm{GL}(m,\Z),
+\qquad
+T\in\mathrm{GL}(n,\Z),
+\]
+
+such that
+
+\begin{equation}
+SAT=D,
+\label{eq:smith}
+\end{equation}
+
+where $D$ is a rectangular diagonal matrix.
+
+Writing $r=\rank(A)$, its nonzero diagonal entries satisfy
+
+\begin{equation}
+D=\diag(d_1,d_2,\ldots,d_r,0,\ldots),
+\label{eq:smith-diagonal}
+\end{equation}
+
+with
+
+\begin{equation}
+d_i>0,
+\qquad
+d_i\mid d_{i+1}.
+\label{eq:invariant-factors}
+\end{equation}
+
+The integers $d_i$ are referred to as the invariant factors of $A$.
+
+The matrices $S$ and $T$ satisfy
+
+\begin{equation}
+\det(S)=\pm1,
+\qquad
+\det(T)=\pm1.
+\label{eq:unimodularity}
+\end{equation}
+
+Consequently, both matrices possess inverses with integer entries. This property is essential for preserving the structure of the original modular system.
+
+Multiplication by $S$ corresponds to reversible integer transformations of the constraint equations. In particular,
+
+\[
+A\bm{\alpha}\in\Z^m
+\]
+
+if and only if
+
+\[
+SA\bm{\alpha}\in\Z^m.
+\]
+
+We introduce a new set of phase coordinates $\bm{y}$ through
+
+\begin{equation}
+\bm{\alpha}=T\bm{y}.
+\label{eq:change-of-basis}
+\end{equation}
+
+Because $T$ and $T^{-1}$ have integer entries, this transformation defines an invertible transformation on the phase torus $(\R/\Z)^n$.
+
+Substituting Eq.~(\ref{eq:change-of-basis}) into Eq.~(\ref{eq:constraint-system}) and multiplying by $S$ gives
+
+\begin{equation}
+SAT\bm{y}=0\pmod{1}.
+\end{equation}
+
+Using Eq.~(\ref{eq:smith}), we obtain
+
+\begin{equation}
+D\bm{y}=0\pmod{1}.
+\label{eq:diagonal-system}
+\end{equation}
+
+The original coupled system has therefore been transformed into a set of independent modular equations,
+
+\begin{equation}
+d_i y_i=0\pmod{1},
+\qquad i=1,\ldots,r.
+\label{eq:independent-equations}
+\end{equation}
+
+The remaining $n-r$ phase coordinates are unconstrained.
+
+Since the transformations are invertible over the integers, the original and diagonal systems possess isomorphic solution groups.
+
+\subsection{Symmetry and charge reconstruction}
+\label{subsec:symmetry}
+
+For each nonzero invariant factor $d_i$, the corresponding equation
+
+\[
+d_i y_i=0\pmod{1}
+\]
+
+has solutions
+
+\begin{equation}
+y_i=\frac{k_i}{d_i},
+\qquad
+k_i=0,1,\ldots,d_i-1.
+\label{eq:discrete-solutions}
+\end{equation}
+
+These solutions form a cyclic group $\Zn{d_i}$ under addition modulo one.
+
+For $d_i=1$, the only solution is the identity transformation. Thus, $\Zn{1}$ represents a trivial symmetry factor.
+
+For $d_i=0$, the corresponding phase coordinate remains unrestricted and takes values in $\R/\Z$, giving rise to a continuous $\Un$ factor. The same interpretation applies to free columns beyond the nonzero invariant factors of a rectangular matrix.
+
+The reconstructed symmetry group is therefore
+
+\begin{equation}
+G\simeq
+\Zn{d_1}\times
+\Zn{d_2}\times\cdots\times
+\Zn{d_r}\times
+\Un^{n-r},
+\label{eq:symmetry-group}
+\end{equation}
+
+where the trivial factors $\Zn{1}$ can be omitted.
+
+The group can equivalently be expressed as
+
+\begin{equation}
+G=
+\ker\left[
+A:(\R/\Z)^n\longrightarrow(\R/\Z)^m
+\right].
+\label{eq:group-kernel}
+\end{equation}
+
+The diagonal matrix $D$ determines the symmetry group, but it does not directly identify the charges of the original particle fields.
+
+For this purpose, we use the transformation matrix $T$ introduced in Eq.~(\ref{eq:change-of-basis}).
+
+Consider a discrete factor $\Zn{d_i}$, with $d_i>1$. Its generator can be represented in the diagonal basis by
+
+\begin{equation}
+\bm{y}^{(i)}
+=
+\frac{1}{d_i}\bm{e}_i.
+\label{eq:discrete-generator}
+\end{equation}
+
+The corresponding phase transformation in the original basis is
+
+\begin{equation}
+\bm{\alpha}^{(i)}
+=
+T\bm{y}^{(i)}
+=
+\frac{1}{d_i}T\bm{e}_i.
+\label{eq:original-generator}
+\end{equation}
+
+Hence,
+
+\begin{equation}
+\alpha_j^{(i)}
+=
+\frac{T_{ji}}{d_i}.
+\label{eq:original-phase}
+\end{equation}
+
+Defining the discrete charges through
+
+\begin{equation}
+\alpha_j^{(i)}
+=
+\frac{q_j^{(i)}}{d_i}
+\pmod{1},
+\label{eq:discrete-charge-definition}
+\end{equation}
+
+we obtain
+
+\begin{equation}
+q_j^{(i)}
+=
+T_{ji}\pmod{d_i}.
+\label{eq:discrete-charge}
+\end{equation}
+
+The transformation of the original field under this generator is therefore
+
+\begin{equation}
+\phi_j
+\longrightarrow
+\exp\left(
+\frac{2\pi i q_j^{(i)}}{d_i}
+\right)\phi_j.
+\label{eq:discrete-transformation}
+\end{equation}
+
+For a continuous symmetry factor, the corresponding column of $T$ provides the integer charge assignment directly,
+
+\begin{equation}
+q_j^{(i)}=T_{ji}.
+\label{eq:continuous-charge}
+\end{equation}
+
+The transformation can be written as
+
+\begin{equation}
+\phi_j\longrightarrow
+e^{2\pi i q_j^{(i)}\theta}\phi_j,
+\qquad
+\theta\in\R/\Z.
+\label{eq:continuous-transformation}
+\end{equation}
+
+For discrete symmetries, the charges of the antiparticles are given by
+
+\begin{equation}
+q_{\bar{\phi}_j}^{(i)}
+=
+-q_{\phi_j}^{(i)}\pmod{d_i},
+\label{eq:discrete-anticharge}
+\end{equation}
+
+whereas for continuous symmetries
+
+\begin{equation}
+q_{\bar{\phi}_j}^{(i)}
+=
+-q_{\phi_j}^{(i)}.
+\label{eq:continuous-anticharge}
+\end{equation}
+
+In the particular case of a $\Zn{2}$ symmetry, the only inequivalent charge values are
+
+\[
+q_j=0,1.
+\]
+
+The transformation becomes
+
+\begin{equation}
+\phi_j\longrightarrow(-1)^{q_j}\phi_j.
+\end{equation}
+
+Fields with $q_j=0$ are referred to as even, whereas fields with $q_j=1$ are referred to as odd.
+
+For a general Abelian symmetry group containing several factors, a particle is considered symmetry-charged if its charge is nonzero under at least one reconstructed generator.
+
+% ============================================================
+% 4. IMPLEMENTATION
+% ============================================================
+
+\section{Implementation}
+\label{sec:implementation}
+
+\subsection{Interpretation of UFO models}
+\label{subsec:ufo}
+
+The Universal FeynRules Output format provides a standardized representation of particle physics models for automated computational tools \cite{Degrande2012,Darme2023}.
+
+A typical UFO model contains the files
+
+\begin{lstlisting}
+particles.py
+vertices.py
+parameters.py
+couplings.py
+lorentz.py
+object_library.py
+\end{lstlisting}
+
+The particle content of the model is defined in \texttt{particles.py}, whereas the interaction vertices are defined in \texttt{vertices.py}.
+
+In the current version, the symmetry reconstruction primarily relies on the particle and vertex definitions.
+
+For each particle, \ufosym{} stores the information listed in Table~\ref{tab:particle-information}.
+
+\begin{table}[htbp]
+\centering
+\caption{Particle information extracted from UFO models.}
+\label{tab:particle-information}
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+Name & Description\\
+\hline
+\texttt{name} & Particle name.\\
+\texttt{antiname} & Antiparticle name.\\
+\texttt{pdg} & Particle Data Group identification code.\\
+\texttt{spin} & UFO spin identifier.\\
+\texttt{color} & Colour representation identifier.\\
+\texttt{charge} & Electric charge.\\
+\texttt{mass} & Name of the mass parameter.\\
+\texttt{width} & Name of the decay width parameter.\\
+\texttt{goldstone} & Goldstone boson indicator.\\
+\hline
+\end{tabularx}
+\end{table}
+
+For ordinary physical particles, the UFO spin identifier is related to the physical spin $s$ through
+
+\begin{equation}
+\texttt{spin}=2s+1.
+\end{equation}
+
+Negative spin identifiers and the Goldstone indicator are used in the current implementation to identify auxiliary fields excluded from the default symmetry analysis.
+
+A particle is classified as self-conjugate when its name and antiparticle name coincide,
+
+\begin{lstlisting}[language=Python]
+particle.name == particle.antiname
+\end{lstlisting}
+
+Particle-antiparticle pairs are associated with a single independent phase coordinate. The conjugate partner contributes with the opposite sign when constructing the interaction constraints.
+
+The particle content of an interaction vertex is stored without removing repeated particles, since the multiplicity of each field is required in Eq.~(\ref{eq:matrix-elements}).
+
+The names of the associated coupling parameters are also retained. Their numerical values are not evaluated in the current implementation.
+
+By default, the phases of particles with the absolute PDG codes listed in Table~\ref{tab:sm-pdg} are fixed to zero.
+
+\begin{table}[htbp]
+\centering
+\caption{Default absolute PDG codes whose phases are fixed to zero.}
+\label{tab:sm-pdg}
+\begin{tabular}{|l|l|}
+\hline
+Particle & Absolute PDG code\\
+\hline
+Quarks & 1--6\\
+Charged leptons and neutrinos & 11--16\\
+Gluon & 21\\
+Photon & 22\\
+$Z$ boson & 23\\
+$W$ boson & 24\\
+Higgs boson & 25\\
+\hline
+\end{tabular}
+\end{table}
+
+This assignment assumes that the UFO follows the usual PDG conventions for Standard Model particles.
+
+\subsection{Reconstruction algorithm}
+\label{subsec:algorithm}
+
+The reconstruction procedure is divided into independent stages corresponding to the loading of the UFO model, the construction of the constraint matrix and the mathematical reconstruction of the symmetry group.
+
+The procedure can be summarized as follows:
+
+\begin{enumerate}
+
+\item Load the particle and vertex definitions from the UFO model.
+
+\item Identify particle-antiparticle pairs and self-conjugate fields.
+
+\item Fix the phase coordinates of the selected Standard Model particles to zero.
+
+\item Exclude auxiliary fields and omit vertices containing such fields.
+
+\item Assign one independent phase coordinate to each retained particle field.
+
+\item Construct the integer constraints associated with the interaction vertices.
+
+\item Add the constraints associated with self-conjugate fields.
+
+\item Remove trivial and duplicate constraints while retaining their origin.
+
+\item Calculate the Smith decomposition of the resulting integer matrix.
+
+\item Identify the discrete and continuous symmetry factors.
+
+\item Reconstruct the charges of the original particles and their conjugate partners.
+
+\item Verify that the reconstructed generators satisfy the original constraint system.
+
+\end{enumerate}
+
+The Smith decomposition is calculated using exact integer operations provided by SymPy.
+
+For a reconstructed discrete symmetry factor $\Zn{d_i}$, the corresponding charge vector must satisfy
+
+\begin{equation}
+A\bm{q}^{(i)}=0\pmod{d_i}.
+\label{eq:discrete-verification}
+\end{equation}
+
+For a continuous symmetry factor, the charge vector must satisfy
+
+\begin{equation}
+A\bm{q}^{(i)}=0.
+\label{eq:continuous-verification}
+\end{equation}
+
+These conditions provide a direct verification of the reconstructed generators against the original integer constraints.
+
+The UFO import is performed in a separate Python process to avoid interference between modules belonging to different UFO models. This separation is not a security sandbox. The imported code can still execute operations with the permissions of the user running the program.
+
+The \texttt{--trust-ufo} option is therefore required when using the command-line interface.
+
+% ============================================================
+% 5. EXAMPLES AND VALIDATION
+% ============================================================
+
+\section{Examples and validation}
+\label{sec:validation}
+
+\subsection{Two-field example}
+\label{subsec:two-field}
+
+As a simple example, consider two new fields $N$ and $\eta$, together with a Standard Model neutrino $\nu$.
+
+The model contains an interaction involving
+
+\[
+N\nu\eta.
+\]
+
+We additionally assume that $N$ is self-conjugate, whereas $\eta$ represents an independent complex field.
+
+Since $\alpha_\nu=0$, invariance of the interaction requires
+
+\begin{equation}
+\alpha_N+\alpha_\eta=0\pmod{1}.
+\end{equation}
+
+Self-conjugacy of $N$ imposes
+
+\begin{equation}
+2\alpha_N=0\pmod{1}.
+\end{equation}
+
+The resulting system can be expressed as
+
+\begin{equation}
+\begin{pmatrix}
+1 & 1\\
+2 & 0
+\end{pmatrix}
+\begin{pmatrix}
+\alpha_N\\
+\alpha_\eta
+\end{pmatrix}
+=0\pmod{1}.
+\end{equation}
+
+The corresponding constraint matrix is
+
+\[
+A=
+\begin{pmatrix}
+1 & 1\\
+2 & 0
+\end{pmatrix}.
+\]
+
+A valid Smith decomposition is obtained using
+
+\[
+S=
+\begin{pmatrix}
+1 & 0\\
+2 & -1
+\end{pmatrix},
+\qquad
+T=
+\begin{pmatrix}
+1 & -1\\
+0 & 1
+\end{pmatrix}.
+\]
+
+The resulting Smith normal form is
+
+\begin{equation}
+D=SAT=
+\begin{pmatrix}
+1 & 0\\
+0 & 2
+\end{pmatrix}.
+\end{equation}
+
+The first diagonal element corresponds to a trivial factor, whereas the second corresponds to a $\Zn{2}$ symmetry.
+
+Using the second column of $T$, the charges of the original fields are reconstructed as
+
+\begin{equation}
+\bm{q}
+=
+\begin{pmatrix}
+-1\\
+1
+\end{pmatrix}
+\pmod{2}
+=
+\begin{pmatrix}
+1\\
+1
+\end{pmatrix}.
+\end{equation}
+
+Both fields therefore transform according to
+
+\[
+N\longrightarrow-N,
+\qquad
+\eta\longrightarrow-\eta.
+\]
+
+The reconstructed symmetry is $\Zn{2}$, and both fields are odd under its nontrivial generator.
+
+This example can be reproduced without loading a UFO model using
+
+\begin{lstlisting}[language=Python]
+from sympy import Matrix
+from ufosym.symmetry import reconstruct_symmetry
+
+A = Matrix([
+    [1, 1],
+    [2, 0]
+])
+
+result = reconstruct_symmetry(A)
+
+print(result.group)
+
+for generator in result.generators:
+    print(generator.label)
+    print(generator.charges)
+\end{lstlisting}
+
+The result is
+
+\begin{lstlisting}
+Z_2
+Z_2
+(1, 1)
+\end{lstlisting}
+
+The transformation matrices returned by a particular decomposition routine need not coincide with those displayed above, since the Smith transformation matrices are not unique.
+
+\subsection{Particle physics models}
+\label{subsec:physical-models}
+
+The reconstruction procedure has been tested using several UFO models containing different discrete and continuous Abelian symmetries.
+
+\medskip
+
+\noindent
+\textbf{Standard Model.}
+
+The Standard Model provides a reference case for the default analysis. Since all retained Standard Model phases are fixed to zero, the number of independent fields is zero and the reconstructed group is trivial.
+
+For the tested UFO implementation, the output is
+
+\begin{lstlisting}
+Independent fields: 0
+Matrix shape: 0 x 0
+Group: Trivial
+Rank: 0
+Smith diagonal: []
+Generator conservation: verified
+\end{lstlisting}
+
+This result does not imply that the Standard Model has no symmetries. It follows from the restriction imposed in Eq.~(\ref{eq:sm-trivial}).
+
+\medskip
+
+\noindent
+\textbf{Scotogenic model.}
+
+The Scotogenic model introduces three singlet Majorana fermions $N_i$ and an additional scalar doublet. The model contains a $\Zn{2}$ symmetry under which these additional fields are odd.
+
+For the tested UFO implementation, the independent symmetry-charged fields are
+
+\[
+N_1,\ N_2,\ N_3,\ \eta_R,\ \eta_I,\ \eta^\pm.
+\]
+
+The reconstructed charges are listed in Table~\ref{tab:scotogenic}.
+
+\begin{table}[htbp]
+\centering
+\caption{Reconstructed charges in the Scotogenic UFO model.}
+\label{tab:scotogenic}
+\begin{tabular}{|c|c|}
+\hline
+Field & $\Zn{2}$ charge\\
+\hline
+$N_1$ & 1\\
+$N_2$ & 1\\
+$N_3$ & 1\\
+$\eta_R$ & 1\\
+$\eta_I$ & 1\\
+$\eta^+$ & 1\\
+$\eta^-$ & 1\\
+\hline
+\end{tabular}
+\end{table}
+
+The reconstructed symmetry is consistent with the expected $\Zn{2}$ transformation of the new fields.
+
+\medskip
+
+\noindent
+\textbf{Scalar Higgs Portal model.}
+
+The tested UFO implementation contains several fields associated with different Higgs portal scenarios.
+
+The reconstructed symmetry group is
+
+\begin{equation}
+G=\Zn{2}\times\Zn{2}\times\Zn{2}.
+\end{equation}
+
+The corresponding Smith diagonal is
+
+\[
+(1,1,2,2,2).
+\]
+
+The charges obtained for the independent fields are shown in Table~\ref{tab:higgs-portal}.
+
+\begin{table}[htbp]
+\centering
+\caption{Reconstructed charges in the tested Scalar Higgs Portal UFO model.}
+\label{tab:higgs-portal}
+\begin{tabular}{|l|c|c|c|}
+\hline
+Particle & $g_1$ & $g_2$ & $g_3$\\
+\hline
+\texttt{\textasciitilde SDM} & 1 & 0 & 0\\
+\texttt{Fsdm} & 0 & 0 & 0\\
+\texttt{\textasciitilde fdm} & 0 & 1 & 0\\
+\texttt{\textasciitilde vdm} & 0 & 0 & 1\\
+\texttt{Fvdm} & 0 & 0 & 0\\
+\hline
+\end{tabular}
+\end{table}
+
+The three nontrivial generators act independently on the corresponding fields in the chosen generator basis.
+
+\medskip
+
+\noindent
+\textbf{DMsimp spin-1 model.}
+
+The tested DMsimp UFO implementation contains a real scalar, a complex scalar, a Dirac fermion and a vector mediator.
+
+The reconstructed symmetry group is
+
+\begin{equation}
+G=\Zn{2}\times\Un\times\Un.
+\end{equation}
+
+The dimensions of the constraint matrix are $3\times4$, and its rank is two.
+
+The charges reconstructed by \ufosym{} are listed in Table~\ref{tab:dmsimp}.
+
+\begin{table}[htbp]
+\centering
+\caption{Reconstructed charges in the tested DMsimp spin-1 UFO model.}
+\label{tab:dmsimp}
+\begin{tabular}{|l|c|c|c|}
+\hline
+Particle & $\Zn{2}$ & $\Un_1$ & $\Un_2$\\
+\hline
+\texttt{Xd} & 0 & 0 & 1\\
+\texttt{Xd\textasciitilde} & 0 & 0 & $-1$\\
+\texttt{Y1} & 0 & 0 & 0\\
+\texttt{Xr} & 1 & 0 & 0\\
+\texttt{Xc} & 0 & 1 & 0\\
+\texttt{Xc\textasciitilde} & 0 & $-1$ & 0\\
+\hline
+\end{tabular}
+\end{table}
+
+The result illustrates the simultaneous reconstruction of discrete and continuous symmetry factors.
+
+In particular, the vector mediator \texttt{Y1} transforms trivially under all reconstructed symmetry generators.
+
+\medskip
+
+\noindent
+\textbf{Complex scalar models with $\Zn{3}$ and $\Zn{4}$ symmetries.}
+
+Additional integration tests are provided using minimal particle and vertex records corresponding to complex scalar models.
+
+Consider a complex scalar field $X$ with a potential of the form
+
+\begin{equation}
+V(X)=m_X^2|X|^2+\lambda_X|X|^4+
+\left(\mu_3X^3+\mathrm{h.c.}\right).
+\end{equation}
+
+The terms containing equal numbers of $X$ and $X^\dagger$ are invariant under arbitrary rephasing transformations. However, the cubic term requires
+
+\[
+3\alpha_X=0\pmod{1}.
+\]
+
+Consequently,
+
+\[
+A=(3),
+\qquad
+G=\Zn{3}.
+\]
+
+For the analogous quartic interaction,
+
+\begin{equation}
+V(X)=m_X^2|X|^2+\lambda_X|X|^4+
+\left(\lambda_4X^4+\mathrm{h.c.}\right),
+\end{equation}
+
+the nontrivial constraint is
+
+\[
+4\alpha_X=0\pmod{1},
+\]
+
+and the reconstructed group is $\Zn{4}$.
+
+The corresponding particle and antiparticle charges are given in Table~\ref{tab:scalar-models}.
+
+\begin{table}[htbp]
+\centering
+\caption{Discrete charges of the complex scalar test models.}
+\label{tab:scalar-models}
+\begin{tabular}{|c|c|c|}
+\hline
+Particle & $\Zn{3}$ & $\Zn{4}$\\
+\hline
+$X$ & 1 & 1\\
+$X^\dagger$ & 2 & 3\\
+\hline
+\end{tabular}
+\end{table}
+
+These minimal models are included in the testing infrastructure of \ufosym{}. They reproduce the relevant particle and interaction records but are not complete UFO models intended for matrix-element calculations.
+
+\subsection{Software testing}
+\label{subsec:testing}
+
+The testing infrastructure includes mathematical unit tests and integration tests covering the reconstruction procedure.
+
+The mathematical tests verify the construction of integer constraints, the treatment of conjugate and self-conjugate fields, the Smith decomposition, and the reconstruction of discrete and continuous symmetry generators.
+
+The integration tests verify the interface between the UFO loader, the constraint construction and the symmetry reconstruction routines.
+
+The tests can be executed using
+
+\begin{lstlisting}[language=bash]
+python -m pytest -v
+\end{lstlisting}
+
+The current development version contains 48 automated tests, which have been executed successfully in the local development environment.
+
+A continuous integration workflow is also provided in the GitHub repository. The workflow executes the automated tests in independent Python environments whenever changes are submitted to the repository.
+
+Table~\ref{tab:validation-summary} summarizes the model validation performed during the development of the current version.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of symmetry reconstruction benchmarks.}
+\label{tab:validation-summary}
+\begin{tabularx}{\textwidth}{|X|l|l|}
+\hline
+Model & Reconstructed group & Validation type\\
+\hline
+Standard Model & Trivial & External UFO\\
+Scotogenic & $\Zn{2}$ & External UFO\\
+Scalar Higgs Portal & $\Zn{2}^3$ & External UFO\\
+DMsimp spin-1 & $\Zn{2}\times\Un^2$ & External UFO\\
+ScalarZ3 & $\Zn{3}$ & Test fixture\\
+ScalarZ4 & $\Zn{4}$ & Test fixture\\
+\hline
+\end{tabularx}
+\end{table}
+
+The results refer to the particular model implementations used for testing. Different implementations of the same theoretical model may contain different particle definitions, interaction terms or additional symmetry factors.
+
+% ============================================================
+% 6. LIMITATIONS AND OUTLOOK
+% ============================================================
+
+\section{Limitations and outlook}
+\label{sec:limitations}
+
+The current implementation of \ufosym{} reconstructs the Abelian symmetry group associated with the integer constraint system constructed from the retained UFO interaction vertices.
+
+The following assumptions and limitations must be taken into account when interpreting the results.
+
+\begin{itemize}
+
+\item The analysis is restricted to diagonal rephasing transformations. General transformations mixing different particle fields and non-Abelian symmetry groups are not reconstructed.
+
+\item By default, the phases of particles identified by the Standard Model PDG codes are fixed to zero.
+
+\item Ghosts, Goldstone bosons and vertices containing these auxiliary fields are omitted. This procedure may remove constraints relevant to the symmetry structure of the complete theory.
+
+\item Interaction couplings are treated generically. Their numerical values are not evaluated, and symmetry enhancement at particular points of the parameter space is not considered.
+
+\item The reconstruction depends on the particle and vertex content supplied by the UFO model. Interactions missing from the UFO representation cannot contribute to the constraint system.
+
+\item The absence of quantum anomalies is not verified by the current implementation.
+
+\item The numerical values of particle masses and decay widths are not evaluated.
+
+\item The identification of symmetry-charged fields does not establish the stability of every such particle.
+
+\item Only UFO models compatible with Python 3 are supported. Automatic conversion of legacy Python 2 models is not performed.
+
+\end{itemize}
+
+In particular, an exact reconstruction of the group associated with the matrix $A$ does not necessarily imply that the same group describes all symmetries of the underlying quantum field theory.
+
+The physical interpretation of the reconstructed symmetry therefore depends on the completeness of the UFO representation and the assumptions adopted during the construction of the integer constraint system.
+
+Future developments of \ufosym{} will include the evaluation of model parameters, the determination of particle masses and decay widths, and the analysis of particle stability using the reconstructed symmetry charges.
+
+Extensions to models containing several symmetry-protected particle sectors will allow the investigation of multi-component dark matter scenarios.
+
+The identification of interactions responsible for symmetry breaking, together with the reconstruction of enhanced symmetries at particular parameter points, will also be considered.
+
+These developments are intended to extend the applicability of the package beyond the reconstruction of Abelian symmetry groups towards the systematic analysis of the symmetry structure and stability properties of particle physics models.
+
+% ============================================================
+% REFERENCES
+% ============================================================
+
+\begin{thebibliography}{99}
+
+\bibitem{Ivanov2012}
+I.~P.~Ivanov, V.~Keus and E.~Vdovin,
+Abelian symmetries in multi-Higgs-doublet models,
+J. Phys. A \textbf{45} (2012) 215201,
+\href{https://arxiv.org/abs/1112.1660}
+{arXiv:1112.1660}.
+
+\bibitem{IvanovNishi2013}
+I.~P.~Ivanov and C.~C.~Nishi,
+Abelian symmetries of the N-Higgs-doublet model with Yukawa interactions,
+JHEP \textbf{11} (2013) 069,
+\href{https://arxiv.org/abs/1309.3682}
+{arXiv:1309.3682}.
+
+\bibitem{Degrande2012}
+C.~Degrande, C.~Duhr, B.~Fuks, D.~Grellscheid, O.~Mattelaer and T.~Reiter,
+UFO -- The Universal FeynRules Output,
+Comput. Phys. Commun. \textbf{183} (2012) 1201--1214,
+\href{https://arxiv.org/abs/1108.2040}
+{arXiv:1108.2040}.
+
+\bibitem{Darme2023}
+L.~Darm\'e et al.,
+UFO 2.0: The Universal Feynman Output format,
+Eur. Phys. J. C \textbf{83} (2023) 631,
+\href{https://arxiv.org/abs/2304.09883}
+{arXiv:2304.09883}.
+
+\end{thebibliography}
+
+\end{document}

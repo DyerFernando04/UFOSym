@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+
+message: "If you use UFOSym in your research, please cite this software."
+
+title: "UFOSym"
+
+authors:
+  - family-names: Cardenas
+    given-names: Dyer F.
+
+type: software
+
+version: "0.1.0"
+
+abstract: >
+  UFOSym is a Python package for the automatic reconstruction
+  of Abelian rephasing symmetries in particle physics models
+  represented in the Universal FeynRules Output (UFO) format.
+  The package employs the Smith normal form of integer
+  constraint matrices constructed from interaction vertices
+  to identify discrete and continuous symmetry factors and
+  their corresponding particle charges.
+
+repository-code: "https://github.com/DyerFernando04/UFOSym"
+
+url: "https://github.com/DyerFernando04/UFOSym"
+
+license: BSD-3-Clause
+
+keywords:
+  - particle physics
+  - high energy physics
+  - UFO models
+  - Abelian symmetries
+  - Smith normal form
+  - symmetry reconstruction
+  - computational physics

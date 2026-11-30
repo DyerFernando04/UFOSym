@@ -3,6 +3,7 @@
 [![CI](https://github.com/DyerFernando04/UFOSym/actions/workflows/ci.yml/badge.svg)](https://github.com/DyerFernando04/UFOSym/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Version](https://img.shields.io/badge/version-0.1.0-orange)
+[![License](https://img.shields.io/badge/license-BSD--3--Clause-blue)](LICENSE)
 
 UFOSym is a Python package for the automatic reconstruction of Abelian rephasing symmetries in particle physics models represented in the Universal FeynRules Output (UFO) format.
 
@@ -19,26 +20,43 @@ The package constructs integer constraint matrices directly from particle intera
 - Command-line and Python interfaces.
 - Independent operation without MadGraph, SARAH or micrOMEGAs.
 
+
 ## Installation
 
 UFOSym requires Python 3.10 or later and Python 3-compatible UFO models.
 
+### Installation from GitHub
+
+```bash
+pip install git+https://github.com/DyerFernando04/UFOSym.git
+```
+
+### Installation from source
+
 ```bash
 git clone https://github.com/DyerFernando04/UFOSym.git
 cd UFOSym
-
-python3 -m venv .venv
-source .venv/bin/activate
-
-python -m pip install .
+pip install .
 ```
 
-To verify the installation:
+### Installation for development
+
+```bash
+git clone https://github.com/DyerFernando04/UFOSym.git
+cd UFOSym
+pip install -e ".[dev]"
+```
+
+A Python virtual environment is recommended but not required.
+
+### Verify the installation
 
 ```bash
 ufosym --version
 ufosym --help
 ```
+
+UFOSym can be executed directly from any working directory after installation, provided that the installation directory is available in the system PATH.
 
 ## Usage
 
@@ -109,3 +127,11 @@ The mathematical formulation of Abelian symmetry reconstruction using the Smith 
 ## Author
 
 Dyer F. Cardenas
+
+## Citation
+
+If you use UFOSym in your research, please cite the software using the information provided in [CITATION.cff](CITATION.cff).
+
+## License
+
+UFOSym is distributed under the BSD 3-Clause License. See [LICENSE](LICENSE) for details.

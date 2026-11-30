@@ -1,13 +1,47 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "ufosym"
-version = "0.1.0.dev0"
-description = "Abelian rephasing symmetry reconstruction for UFO models"
+version = "0.1.0"
+description = "Automatic Abelian rephasing symmetry reconstruction for UFO particle physics models"
 readme = "README.md"
 requires-python = ">=3.10"
+
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+
+authors = [
+    {name = "Dyer F. Cardenas"},
+]
+
+keywords = [
+    "particle physics",
+    "high energy physics",
+    "UFO",
+    "Abelian symmetries",
+    "Smith normal form",
+    "symmetry reconstruction",
+    "computational physics",
+    "dark matter",
+]
+
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Science/Research",
+    "Natural Language :: English",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Physics",
+]
 
 dependencies = [
     "sympy>=1.14,<2",
@@ -18,9 +52,17 @@ dev = [
     "pytest>=8",
 ]
 
+release = [
+    "build>=1.2",
+    "twine>=6",
+]
+
 [project.urls]
+Homepage = "https://github.com/DyerFernando04/UFOSym"
 Repository = "https://github.com/DyerFernando04/UFOSym"
+Documentation = "https://github.com/DyerFernando04/UFOSym/blob/main/manual/UFOSym_manual.pdf"
 Issues = "https://github.com/DyerFernando04/UFOSym/issues"
+Changelog = "https://github.com/DyerFernando04/UFOSym/blob/main/CHANGELOG.md"
 
 [project.scripts]
 ufosym = "ufosym.cli:main"

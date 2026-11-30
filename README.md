@@ -1,9 +1,9 @@
 # UFOSym
 
 [![CI](https://github.com/DyerFernando04/UFOSym/actions/workflows/ci.yml/badge.svg)](https://github.com/DyerFernando04/UFOSym/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/python-3.10%2B-blue)
-![Version](https://img.shields.io/badge/version-0.1.0-orange)
-[![License](https://img.shields.io/badge/license-BSD--3--Clause-blue)](LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/ufosym)](https://pypi.org/project/ufosym/)
+[![Python](https://img.shields.io/pypi/pyversions/ufosym)](https://pypi.org/project/ufosym/)
+[![License](https://img.shields.io/github/license/DyerFernando04/UFOSym)](LICENSE)
 
 UFOSym is a Python package for the automatic reconstruction of Abelian rephasing symmetries in particle physics models represented in the Universal FeynRules Output (UFO) format.
 
@@ -24,6 +24,18 @@ The package constructs integer constraint matrices directly from particle intera
 ## Installation
 
 UFOSym requires Python 3.10 or later and Python 3-compatible UFO models.
+
+### Installation from PyPI
+
+```bash
+pip install ufosym
+```
+
+To upgrade to the latest available version:
+
+```bash
+pip install --upgrade ufosym
+```
 
 ### Installation from GitHub
 
